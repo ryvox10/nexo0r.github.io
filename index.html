@@ -107,12 +107,12 @@ tr.more td{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(
 <body>
 <canvas id="starfield" aria-hidden="true"></canvas>
 <div class="app"><aside class="side">
-<div class="brand brandmark"><span class="brand-symbol">✦</span> NEXO<span>0r</span><small class="brand-sub">TRADING OS</small></div>
+<div class="brand brandmark"><span class="brand-symbol">✦</span> NEXO<span>0r</span></div>
 <nav class="nav">
 <button class="active" data-page="dashboard">▦ &nbsp; Journal dashboard</button><button data-page="trades">☷ &nbsp; Trades</button><button data-page="addtrade">＋ &nbsp; Add trade</button><button data-page="strategies">◇ &nbsp; Strategies</button>
 <div class="group">Prop firm</div><button data-page="propdash">◈ &nbsp; Challenge dashboard</button><button data-page="challenges">▤ &nbsp; My challenges</button><button data-page="addchallenge">＋ &nbsp; Add challenge</button><button data-page="propactivity">↗ &nbsp; P&amp;L activity</button>
 <div class="group">Personalize</div><button data-page="settings">⚙ &nbsp; Settings &amp; backup</button>
-</nav><div class="sidefoot">NEXO0r · PRIVATE TRADING OS</div></aside>
+</nav><div class="sidefoot">NEXO0r</div></aside>
 <main>
 <header class="topbar"><div class="brand brandmark"><span class="brand-symbol">✦</span> NEXO<span>0r</span></div><div class="auth"><span id="userName"></span><button class="secondary" id="loginBtn" onclick="openAuth('login')">Log in</button><button id="signupBtn" onclick="openAuth('signup')">Sign up</button><button class="secondary hidden" id="logoutBtn" onclick="logout()">Log out</button></div></header><div class="ticker"><div id="quote"></div></div>
 <section class="page active" id="dashboard">
@@ -154,7 +154,7 @@ tr.more td{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(
 <div class="field" data-feature="rules"><label>Followed rules?</label><select id="rules"><option>Yes</option><option>Partially</option><option>No</option></select></div>
 <div class="field" data-feature="tags"><label>Tags</label><input id="tags" placeholder="A+ setup, news, reversal"></div>
 <div class="field" style="grid-column:1/-1"><label>USD news during this trade</label><div id="newsPick"></div><input id="newsOther" placeholder="Other USD news (optional)"></div><div class="field" data-feature="photo"><label>Trade screenshot / photo</label><input type="file" id="tradePhoto" accept="image/*"><img id="tradePreview" class="photo hidden" style="width:170px;height:100px"><button type="button" class="secondary hidden" id="clearPhoto" onclick="clearPhotoNow()">Remove photo</button></div>
-</div><div class="formgrid two" style="margin-top:13px"><div class="field" data-feature="notes"><label>Trade explanation / thesis</label><textarea id="thesis" placeholder="Why did you take this trade? What was the setup and confirmation?"></textarea></div><div class="field" data-feature="notes"><label>Extra explanation / notes</label><textarea id="notes" placeholder="Explain what happened, execution, mistakes or context…"></textarea></div><div class="field" data-feature="notes"><label>Lesson learned</label><textarea id="lesson" placeholder="What will you repeat or improve?"></textarea></div></div><div class="propbox"><label class="proptoggle"><input type="checkbox" id="tfProp"> Prop firm mode</label><div id="tfFields" class="formgrid two hidden"><div class="field"><label>Profit / loss amount ($)</label><input type="number" step=".01" id="tfAmount" placeholder="450"></div><div class="field"><label>Prop account</label><select id="tfAccount"></select></div></div></div><div class="formactions"><button type="submit">Save trade</button><button type="button" class="secondary" onclick="resetTradeForm()">Clear</button></div></form></div></section>
+</div><div class="formgrid two" style="margin-top:13px"><div class="field" data-feature="notes"><label>Trade explanation / thesis</label><textarea id="thesis" placeholder="Why did you take this trade? What was the setup and confirmation?"></textarea></div><div class="field" data-feature="notes"><label>Extra explanation / notes</label><textarea id="notes" placeholder="Explain what happened, execution, mistakes or context…"></textarea></div><div class="field" data-feature="notes"><label>Lesson learned</label><textarea id="lesson" placeholder="What will you repeat or improve?"></textarea></div></div><div class="propbox"><label class="proptoggle"><input type="checkbox" id="tfProp"> Prop firm mode</label><div id="tfFields" class="hidden"><div id="tfRows"></div><button type="button" class="secondary" id="tfMore">＋ Add other account</button> <span class="small" id="tfHint"></span></div></div><div class="formactions"><button type="submit">Save trade</button><button type="button" class="secondary" onclick="resetTradeForm()">Clear</button></div></form></div></section>
 
 <section class="page" id="strategies"><div class="top"><div><div class="eyebrow">Your trading systems</div><h1>Strategies</h1></div></div><div class="grid two"><div class="card"><h3 id="strategyHeading">Add strategy</h3><form id="strategyForm"><input type="hidden" id="strategyId"><div class="field"><label>Strategy name *</label><input id="strategyName" required placeholder="e.g. NY Open Reversal"></div><div class="field" style="margin-top:10px"><label>Description / rules</label><textarea id="strategyDesc" placeholder="Your setup conditions and rules…"></textarea></div><div class="formactions"><button>Save strategy</button><button type="button" class="secondary" onclick="resetStrategy()">Clear</button></div></form></div><div class="card"><h3>How it works</h3><p class="muted">Each trade is linked to the strategy you select. Strategy name automatically appears in journal trade records and dashboard filters. Each strategy calculates its own wins, losses and win rate.</p><p class="muted">Win rate = Wins ÷ (Wins + Losses) × 100.</p></div></div><div class="card" style="margin-top:13px"><h3>Your strategies</h3><div id="strategyList"></div></div></section>
 
@@ -193,7 +193,7 @@ function hold(t){let a=Number(t.openUTC),b=Number(t.closeUTC);return Number.isFi
 function dur(ms){if(ms==null)return'—';let m=Math.round(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60),r=m%60;return(d?d+'d ':'')+(h?h+'h ':'')+r+'m'}
 function stats(a){let w=a.filter(x=>x.outcome==='Win').length,l=a.filter(x=>x.outcome==='Loss').length,n=w+l;return{w,l,n,rate:n?w/n*100:0}}
 function stratName(sid){return data.strategies.find(s=>s.id===sid)?.name||'Deleted strategy'}
-function updateOptions(){let opts=data.strategies.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');let old=$('tradeStrategy').value;$('tradeStrategy').innerHTML='<option value="">Select strategy…</option>'+opts;if(data.strategies.some(s=>s.id===old))$('tradeStrategy').value=old;$('dashStrategy').innerHTML='<option value="all">All strategies</option>'+opts;$('tradeFilterStrategy').innerHTML='<option value="">All strategies</option>'+opts;let ch=data.challenges.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');$('propSelect').innerHTML='<option value="all">All challenges</option>'+ch;$('activityFilter').innerHTML='<option value="all">All challenges</option>'+ch;$('activityChallenge').innerHTML=ch}
+function updateOptions(){const keep=['propSelect','activityFilter','activityChallenge','dashStrategy','tradeFilterStrategy'].map(i=>[i,$(i).value]);let opts=data.strategies.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');let old=$('tradeStrategy').value;$('tradeStrategy').innerHTML='<option value="">Select strategy…</option>'+opts;if(data.strategies.some(s=>s.id===old))$('tradeStrategy').value=old;$('dashStrategy').innerHTML='<option value="all">All strategies</option>'+opts;$('tradeFilterStrategy').innerHTML='<option value="">All strategies</option>'+opts;let ch=data.challenges.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');$('propSelect').innerHTML='<option value="all">All challenges</option>'+ch;$('activityFilter').innerHTML='<option value="all">All challenges</option>'+ch;$('activityChallenge').innerHTML=ch;keep.forEach(([i,v])=>{if([...$(i).options].some(o=>o.value===v))$(i).value=v})}
 function journalDash(){updateOptions();let sid=$('dashStrategy').value||'all',from=$('dashFrom').value,to=$('dashTo').value,a=data.trades.filter(t=>(sid==='all'||t.strategyId===sid)&&(!from||t.date>=from)&&(!to||t.date<=to)),s=stats(a);$('jRate').textContent=s.rate.toFixed(1)+'%';$('jTotal').textContent=s.n;$('jWins').textContent=s.w;$('jLoss').textContent=s.l;let hs=a.map(hold).filter(x=>x!==null);$('jHold').textContent=hs.length?dur(hs.reduce((x,y)=>x+y,0)/hs.length):'—';$('tzLabel').textContent='Timezone: '+zone()+' · DST-aware';
 let groups=data.strategies.map(st=>({st,a:a.filter(t=>t.strategyId===st.id)})).filter(x=>x.a.length);$('strategyAnalytics').innerHTML=groups.length?groups.map(g=>{let q=stats(g.a);return `<div class="strategyrow"><div><b>${esc(g.st.name)}</b><div class="small">${q.n} trades · ${q.w}W / ${q.l}L</div></div><div style="text-align:right"><b class="${q.rate>=50?'green':'red'}">${q.rate.toFixed(1)}%</b><div class="bar" style="width:115px;margin-top:5px"><i style="width:${q.rate}%"></i></div></div></div>`}).join():'<div class="empty">No strategy trades in this filter.</div>';
 $('winChart').innerHTML=`<div style="display:flex;gap:8px;width:100%;align-items:center"><div style="height:18px;background:var(--green);width:${s.n?s.w/s.n*100:0}%;border-radius:5px"></div><div style="height:18px;background:var(--red);width:${s.n?s.l/s.n*100:0}%;border-radius:5px"></div></div><div class="small">${s.w} wins · ${s.l} losses · ${s.rate.toFixed(1)}% win rate</div>`;
@@ -231,15 +231,15 @@ function editStrategy(sid){let s=data.strategies.find(x=>x.id===sid);$('strategy
 function removeStrategy(sid){if(data.trades.some(t=>t.strategyId===sid)){alert('This strategy has linked trades. Edit or delete those trades before deleting the strategy.');return}if(confirm('Delete this strategy?')){data.strategies=data.strategies.filter(s=>s.id!==sid);save();renderStrategies()}}
 
 function challengeStats(c){let acts=data.activities.filter(a=>a.challengeId===c.id),pnl=acts.reduce((n,a)=>n+Number(a.amount),0),balance=Number(c.start)+pnl,profit=balance-Number(c.start),target=Number(c.target)||0;return{acts,pnl,balance,profit,targetPct:target>0?Math.max(0,profit/target*100):0}}
-function renderPropDash(){updateOptions();let selected=$('propSelect').value||'all',cs=selected==='all'?data.challenges:data.challenges.filter(c=>c.id===selected),acts=data.activities.filter(a=>cs.some(c=>c.id===a.challengeId)),pnl=acts.reduce((n,a)=>n+Number(a.amount),0),balance=cs.reduce((n,c)=>n+challengeStats(c).balance,0),targetProgress=cs.length?cs.reduce((n,c)=>n+challengeStats(c).targetPct,0)/cs.length:0;$('pNet').textContent=money(pnl);$('pNet').className='stat '+(pnl>=0?'green':'red');$('pBalance').textContent=money(balance);$('pTarget').textContent=targetProgress.toFixed(1)+'%';$('pCount').textContent=acts.length;let daily=cs.reduce((n,c)=>n+Math.max(0,Number(c.daily)||0),0);$('pDaily').textContent=money(daily);
-$('propProgress').innerHTML=cs.length?cs.map(c=>{let s=challengeStats(c),pct=Math.min(100,s.targetPct);return `<div style="margin-bottom:15px"><div class="metricrow"><b>${esc(c.name)}</b><b>${money(s.profit)} / ${money(s.target)}</b></div><div class="bar"><i style="width:${pct}%"></i></div><div class="small" style="margin-top:5px">${pct.toFixed(1)}% of target · Current balance ${money(s.balance)}</div></div>`}).join(''):'Create a challenge to begin tracking.';
+function renderPropDash(){updateOptions();let selected=$('propSelect').value||'all',cs=selected==='all'?data.challenges:data.challenges.filter(c=>c.id===selected),acts=data.activities.filter(a=>cs.some(c=>c.id===a.challengeId)),pnl=acts.reduce((n,a)=>n+Number(a.amount),0),balance=cs.reduce((n,c)=>n+challengeStats(c).balance,0),targetProgress=cs.length?cs.reduce((n,c)=>n+challengeStats(c).targetPct,0)/cs.length:0;$('pNet').textContent=money(pnl);$('pNet').className='stat '+(pnl>=0?'green':'red');$('pBalance').textContent=money(balance);$('pTarget').textContent=targetProgress.toFixed(1)+'%';$('pCount').textContent=acts.length;let daily=cs.reduce((n,c)=>{const day=new Intl.DateTimeFormat('en-CA',{timeZone:zone()}).format(new Date()),lost=data.activities.filter(a=>a.challengeId===c.id&&a.date===day&&!['Withdrawal','Deposit'].includes(a.type)).reduce((v,a)=>v+Number(a.amount),0);return n+Math.max(0,(Number(c.daily)||0)+Math.min(0,lost))},0);$('pDaily').textContent=money(daily);
+$('propProgress').innerHTML=cs.length?cs.map(c=>{let s=challengeStats(c),pct=Math.min(100,s.targetPct);return `<div data-prog="${c.id}" style="margin-bottom:15px"><div class="metricrow"><b>${esc(c.name)}</b><b>${money(s.profit)} / ${money(c.target)}</b></div><div class="bar"><i style="width:${pct}%"></i></div><div class="small" style="margin-top:5px">${pct.toFixed(1)}% of target · Current balance ${money(s.balance)}</div></div>`}).join(''):'Create a challenge to begin tracking.';
 $('propLimits').innerHTML=cs.map(c=>{let s=challengeStats(c);return `<div class="metricrow"><span>${esc(c.name)} · Daily limit</span><b>${money(c.daily||0)}</b></div><div class="metricrow"><span>Overall limit</span><b>${money(c.overall||0)}</b></div><div class="metricrow"><span>Net P&amp;L</span><b class="${s.pnl>=0?'green':'red'}">${money(s.pnl)}</b></div>`}).join('')||'<div class="empty">No challenge limits yet.</div>';
 let hist=acts.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-14);$('propChart').innerHTML=hist.length?`<div class="chart">${hist.map(a=>`<div class="chartcol"><i style="height:${Math.max(5,Math.min(100,Math.abs(Number(a.amount))/Math.max(1,...hist.map(x=>Math.abs(Number(x.amount))))*100))}%;background:${Number(a.amount)>=0?'var(--green)':'var(--red)'}"></i><span>${esc(a.date.slice(5))}</span></div>`).join('')}</div><div class="chartlegend"><span class="green">● Positive</span><span class="red">● Negative</span></div>`:'No activity recorded.';
 $('propSummary').innerHTML=cs.map(c=>{let s=challengeStats(c);return `<div class="metricrow"><span>${esc(c.name)}</span><b>${esc(c.phase)}</b></div><div class="metricrow"><span>Firm</span><b>${esc(c.firm||'—')}</b></div><div class="metricrow"><span>Start balance</span><b>${money(c.start)}</b></div><div class="metricrow"><span>Current balance</span><b>${money(s.balance)}</b></div><div class="metricrow"><span>Deadline</span><b>${esc(c.deadline||'Not set')}</b></div>`}).join('')||'<div class="empty">No challenges.</div>'}
 function money(v){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(v)||0)}
 function resetChallengeForm(){$('challengeForm').reset();$('challengeId').value='';$('challengeFormTitle').textContent='Add prop challenge'}
 $('challengeForm').onsubmit=e=>{e.preventDefault();let cid=$('challengeId').value||id(),c={id:cid,name:$('challengeName').value,firm:$('propFirm').value,phase:$('challengePhase').value,start:Number($('startBalance').value),target:Number($('profitTarget').value),daily:Number($('dailyLimit').value)||0,overall:Number($('overallLimit').value)||0,startDate:$('challengeStart').value,deadline:$('challengeDeadline').value,tz:$('challengeTZ').value,minDays:$('minDays').value,maxDays:$('maxDays').value,notes:$('challengeNotes').value};let i=data.challenges.findIndex(x=>x.id===cid);if(i>=0)data.challenges[i]=c;else data.challenges.push(c);save();resetChallengeForm();go('challenges')};
-function renderChallenges(){updateOptions();$('challengeList').innerHTML=data.challenges.map(c=>{let s=challengeStats(c),pct=Math.min(100,s.targetPct);return `<div class="card"><div class="top"><div><span class="tag">${esc(c.phase)}</span><h3 style="margin:8px 0 2px">${esc(c.name)}</h3><div class="small">${esc(c.firm||'Prop firm not specified')}</div></div><span class="pill ${s.profit>=0?'win':'loss'}">${money(s.profit)}</span></div><div class="metricrow"><span>Balance</span><b>${money(s.balance)}</b></div><div class="metricrow"><span>Target</span><b>${money(c.target)}</b></div><div class="metricrow"><span>Daily / overall loss</span><b>${money(c.daily)} / ${money(c.overall)}</b></div><div class="bar" style="margin:12px 0 5px"><i style="width:${pct}%"></i></div><div class="small">${pct.toFixed(1)}% target progress · ${s.acts.length} logged activities</div><div class="formactions"><button class="secondary" onclick="editChallenge('${c.id}')">Edit</button><button class="secondary" onclick="selectChallenge('${c.id}')">View analytics</button><button class="danger" onclick="deleteChallenge('${c.id}')">Delete</button></div></div>`}).join('')||'<div class="card empty">No prop challenges yet. Add your first account.</div>'}
+function renderChallenges(){updateOptions();$('challengeList').innerHTML=data.challenges.map(c=>{let s=challengeStats(c),pct=Math.min(100,s.targetPct);return `<div class="card"><div class="top"><div><span class="tag">${esc(c.phase)}</span><h3 style="margin:8px 0 2px">${esc(c.name)}</h3><div class="small">${esc(c.firm||'Prop firm not specified')}</div></div><span class="pill ${s.profit>=0?'win':'loss'}">${money(s.profit)}</span></div><div class="metricrow"><span>Balance</span><b>${money(s.balance)}</b></div><div class="metricrow"><span>Target</span><b>${money(c.target)}</b></div><div class="metricrow"><span>Daily / overall loss</span><b>${money(c.daily)} / ${money(c.overall)}</b></div><div class="bar" data-prog="${c.id}" style="margin:12px 0 5px"><i style="width:${pct}%"></i></div><div class="small">${pct.toFixed(1)}% target progress · ${s.acts.length} logged activities</div><div class="formactions"><button class="secondary" onclick="editChallenge('${c.id}')">Edit</button><button class="secondary" onclick="selectChallenge('${c.id}')">View analytics</button><button class="danger" onclick="deleteChallenge('${c.id}')">Delete</button></div></div>`}).join('')||'<div class="card empty">No prop challenges yet. Add your first account.</div>'}
 function editChallenge(cid){let c=data.challenges.find(x=>x.id===cid);go('addchallenge');$('challengeId').value=c.id;$('challengeFormTitle').textContent='Edit challenge';let m={challengeName:'name',propFirm:'firm',challengePhase:'phase',startBalance:'start',profitTarget:'target',dailyLimit:'daily',overallLimit:'overall',challengeStart:'startDate',challengeDeadline:'deadline',challengeTZ:'tz',minDays:'minDays',maxDays:'maxDays',challengeNotes:'notes'};Object.entries(m).forEach(([k,v])=>$(k).value=c[v]??'')}
 function selectChallenge(cid){go('propdash');$('propSelect').value=cid;renderPropDash()}
 function deleteChallenge(cid){if(data.activities.some(a=>a.challengeId===cid)){alert('This challenge has financial activity. Delete its activities first, then delete the challenge.');return}if(confirm('Delete this challenge?')){data.challenges=data.challenges.filter(c=>c.id!==cid);save();renderChallenges()}}
@@ -379,7 +379,7 @@ return`<div class="metricrow"><span>${esc(c.name)} · <b class="${status==='Pass
 
 const mode=()=>{const on=!!data.settings.propMode;$('propMode').checked=on;if(!on){$('propModeBody').innerHTML='';return}
 const j=stats(filtered());
-$('propModeBody').innerHTML=`<p class="small">Journal: ${j.n} trades · ${j.w}W ${j.l}L ${j.b}BE</p>`+(data.challenges.map(c=>{const{status,q}=propCheck(c),acts=data.activities.filter(x=>x.challengeId===c.id&&!['Withdrawal','Deposit'].includes(x.type)),sum=f=>acts.reduce((n,x)=>n+(f(+x.amount)?+x.amount:0),0);
+$('propModeBody').innerHTML=`<p class="small">Journal: ${j.n} trades · ${j.w}W ${j.l}L ${j.b}BE</p>`+(data.challenges.filter(c=>['all',c.id].includes($('propSelect').value||'all')).map(c=>{const{status,q}=propCheck(c),acts=data.activities.filter(x=>x.challengeId===c.id&&!['Withdrawal','Deposit'].includes(x.type)),sum=f=>acts.reduce((n,x)=>n+(f(+x.amount)?+x.amount:0),0);
 return`<div class="metricrow"><b>${esc(c.name)}</b><b>${status}</b></div><div class="small">Profit <span class="green">${money(sum(v=>v>0))}</span> · Loss <span class="red">${money(sum(v=>v<0))}</span> · Balance ${money(challengeStats(c).balance)} · ${q.w}W ${q.l}L ${q.b}BE</div><div class="propadd" data-id="${esc(c.id)}"><input type="date" value="${today()}" aria-label="Date"><select aria-label="Result"><option>Win</option><option>Loss</option><option>BE</option></select><input type="number" min="0" step=".01" placeholder="Amount $" aria-label="Amount"><button type="button">Add</button></div>`}).join('')||'<p>No prop accounts yet.</p>')+`<button type="button" class="secondary" onclick="go('addchallenge')">＋ Add prop account</button>`};
 $('propMode').onchange=e=>{data.settings.propMode=e.target.checked;save();mode()};
 $('propModeBody').addEventListener('click',e=>{const box=e.target.closest('.propadd');if(!box||e.target.tagName!=='BUTTON')return;const[date,sel,amt]=box.children,result=sel.value,v=Math.abs(Number(amt.value));
@@ -390,29 +390,43 @@ const f=[['Direction',t.direction],['Session',t.session],['Emotion',t.emotion],[
 row.insertAdjacentHTML('afterend',`<tr class="more"><td colspan="10"><div class="allinfo">${f.filter(([k,v])=>k!=='P&L'||v).map(([k,v])=>`<div class="${['Thesis','Notes','Lesson'].includes(k)?'long':''}"><small>${k}</small><b class="${k==='P&L'?(t.pnl<0?'red':t.pnl>0?'green':''):''}">${esc(v||'—')}</b></div>`).join('')}</div></td></tr>`)})};
 const ts=$('tradeForm').onsubmit;$('tradeForm').onsubmit=e=>{ts(e);renderTrades();journalDash()};
 const d=journalDash;journalDash=()=>{d();extra();mode()};
-const r=renderPropDash;renderPropDash=()=>{r();passes()};
+const r=renderPropDash;renderPropDash=()=>{r();passes();mode()};
 const g=go;go=p=>{g(p);if(p==='dashboard')journalDash();if(p==='propdash')renderPropDash()};
 const sub=$('activityForm').onsubmit;$('activityForm').onsubmit=async e=>{const v=$('activityResult').value,before=new Set(data.activities);await sub(e);const x=data.activities.find(k=>!before.has(k));if(x&&v){x.result=v;save()}$('activityResult').value='';renderPropDash()};
 journalDash();renderPropDash();renderTrades()})();
 </script>
 <script>
-(()=>{const show=()=>$('tfFields').classList.toggle('hidden',!$('tfProp').checked);
-const accounts=sel=>{$('tfAccount').innerHTML='<option value="">Select account…</option>'+data.challenges.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('tfAccount').value=sel||''};
-$('tfProp').onchange=show;
-const reset=resetTradeForm;resetTradeForm=()=>{reset();$('tfProp').checked=false;$('tfAmount').value='';accounts();show()};
-const edit=editTrade;editTrade=i=>{edit(i);const t=data.trades.find(x=>x.id===i);if(!t)return;$('tfProp').checked=t.pnl!=null;$('tfAmount').value=t.pnl??'';accounts(t.propId);show()};
-const go0=go;go=p=>{go0(p);if(p==='propdash')journalDash();if(p==='addtrade')accounts($('tfAccount').value)};
+(()=>{const box=$('tfRows'),rows=()=>[...box.children],sel=r=>r.querySelector('select'),amt=r=>r.querySelector('input');
+const show=()=>$('tfFields').classList.toggle('hidden',!$('tfProp').checked);
+const refresh=()=>{const used=rows().map(r=>sel(r).value);
+rows().forEach((r,i)=>{const v=used[i];sel(r).innerHTML='<option value="">Select account…</option>'+data.challenges.filter(c=>c.id===v||!used.includes(c.id)).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');sel(r).value=v;r.querySelector('b').textContent='Prop account '+(i+1);r.querySelector('button').classList.toggle('hidden',rows().length<2)});
+const ready=rows().every(r=>sel(r).value&&amt(r).value!==''),room=rows().length<data.challenges.length;
+$('tfMore').disabled=!(ready&&room);
+$('tfHint').textContent=!ready?'Fill the account and amount above first.':!room?'All your prop accounts are added. Create another challenge to add more.':rows().length+' account(s) added'};
+const addRow=(acc='',val='',auto=false)=>{const r=document.createElement('div');r.className='tfrow';r.dataset.auto=auto?'1':'';
+r.innerHTML='<div class="field"><label><b></b></label><select></select></div><div class="field"><label>Profit / loss amount ($)</label><input type="number" step=".01" placeholder="450"></div><button type="button" class="danger" aria-label="Remove account">✕</button>';
+box.append(r);if(acc)sel(r).add(new Option(acc,acc));sel(r).value=acc;amt(r).value=val;refresh()};
+const clear=()=>{box.innerHTML='';addRow()};
+box.addEventListener('input',e=>{const r=e.target.closest('.tfrow');if(e.target.matches('input')){r.dataset.auto='';if(r===rows()[0])rows().slice(1).forEach(x=>{if(x.dataset.auto)amt(x).value=e.target.value})}refresh()});
+box.addEventListener('change',refresh);
+box.addEventListener('click',e=>{if(e.target.matches('button.danger')){e.target.closest('.tfrow').remove();refresh()}});
+$('tfMore').onclick=()=>addRow('',amt(rows()[0]).value,true);
+$('tfProp').onchange=()=>{show();refresh()};
+const reset=resetTradeForm;resetTradeForm=()=>{reset();$('tfProp').checked=false;clear();show()};
+const list=t=>t.props||(t.pnl!=null&&t.propId?[{acc:t.propId,amount:t.pnl}]:[]);
+const edit=editTrade;editTrade=i=>{edit(i);const t=data.trades.find(x=>x.id===i);if(!t)return;const l=list(t);$('tfProp').checked=!!l.length;box.innerHTML='';l.forEach(x=>addRow(x.acc,x.amount));if(!l.length)addRow();show()};
+const go0=go;go=p=>{go0(p);if(p==='propdash')journalDash();if(p==='addtrade')refresh()};
 const submit=$('tradeForm').onsubmit;$('tradeForm').onsubmit=e=>{e.preventDefault();
-const on=$('tfProp').checked,raw=$('tfAmount').value,acc=$('tfAccount').value,res=$('outcome').value,before=new Set(data.trades);
-if(on&&raw===''){alert('Enter the profit or loss amount, or turn Prop firm mode off.');return}
-if(on&&!acc){alert('Select a prop account. Create one in the prop firm section first.');return}
+const on=$('tfProp').checked,res=$('outcome').value,before=new Set(data.trades),picked=on?rows().map(r=>({acc:sel(r).value,raw:amt(r).value})):[];
+if(picked.some(x=>!x.acc||x.raw==='')){alert('Select an account and enter the amount in every prop row, or remove the empty row.');return}
 submit(e);const t=data.trades.find(x=>!before.has(x));if(!t)return;
-const old=data.activities.find(a=>a.tradeId===t.id);data.activities=data.activities.filter(a=>a.tradeId!==t.id);
-if(on){const v=Number(raw);t.pnl=res==='Win'?Math.abs(v):res==='Loss'?-Math.abs(v):v;t.propId=acc;
-if(acc)data.activities.push({id:old?.id||id(),tradeId:t.id,challengeId:acc,date:t.date,type:'Trade result',amount:t.pnl,result:res,note:t.instrument,photo:t.photo})}
+const old=data.activities.filter(a=>a.tradeId===t.id);data.activities=data.activities.filter(a=>a.tradeId!==t.id);
+if(on){t.props=picked.map(x=>{const v=Number(x.raw);return{acc:x.acc,amount:res==='Win'?Math.abs(v):res==='Loss'?-Math.abs(v):v}});t.pnl=t.props[0].amount;t.propId=t.props[0].acc;
+t.props.forEach(x=>data.activities.push({id:old.find(a=>a.challengeId===x.acc)?.id||id(),tradeId:t.id,challengeId:x.acc,date:t.date,type:'Trade result',amount:x.amount,result:res,note:t.instrument,photo:t.photo}))}
 save();renderTrades();journalDash();renderPropDash()};
 const del=deleteTrade;deleteTrade=i=>{del(i);if(!data.trades.some(t=>t.id===i)){data.activities=data.activities.filter(a=>a.tradeId!==i);save();renderPropDash()}};
-accounts();show()})();
+const view=viewTrade;viewTrade=i=>{view(i);const t=data.trades.find(x=>x.id===i),l=t?list(t):[];if(l.length)$('viewTradeBody').insertAdjacentHTML('beforeend','<h3 style="margin-top:14px">Prop accounts ('+l.length+')</h3>'+l.map(x=>`<div class="metricrow"><span>${esc(data.challenges.find(c=>c.id===x.acc)?.name||'Removed')}</span><b class="${x.amount<0?'red':'green'}">${money(x.amount)}</b></div>`).join(''))};
+clear();show()})();
 </script>
 <style>#tip{position:fixed;z-index:9999;pointer-events:none;display:none;max-width:260px;padding:8px 11px;border-radius:8px;background:#111722;color:#fff;border:1px solid #3a465c;font-size:12px;line-height:1.5;white-space:pre-line}
 .ticker div{animation:none!important}#gbox{margin-top:12px}</style>
@@ -426,7 +440,9 @@ const wl=(w,l,b)=>`<div>${G(w+' Win')} &nbsp; ${R(l+' Loss')}${b?' &nbsp; '+b+' 
 const rate=(w,l)=>w+l?`<div>Win rate ${(w>=l?G:R)((w/(w+l)*100).toFixed(1)+'%')}</div>`:'<div>No win or loss yet</div>';
 const one=t=>head(t.date+' '+t.instrument)+`<div>${t.outcome==='Win'?G('Win'):t.outcome==='Loss'?R('Loss'):'BE'}</div>`;
 const label=el=>(el.querySelector('span,b')||el).textContent.trim();
-function text(e){const el=e.closest('.day,.mb,.chartcol,.hour-cell,.metricrow,.strategyrow,#winChart,#tradeRows tr:not(.more),#recentJournal tr');if(!el)return'';
+function text(e){const pg=e.closest('[data-prog]');if(pg){const c=data.challenges.find(x=>x.id===pg.dataset.prog);if(!c)return'';const v=challengeStats(c),T=Number(c.target)||0,left=Math.max(0,T-v.profit),pc=v.targetPct;
+return head(c.name)+`<div>Target ${money(T)}</div><div>Vayo (achieved): ${cash(v.profit)} (${Math.min(100,pc).toFixed(1)}%)</div><div>${left?'Baki (remaining): '+G(money(left))+' ('+Math.max(0,100-pc).toFixed(1)+'%)':G('Target complete! 🎉')}</div>`}
+const el=e.closest('.day,.mb,.chartcol,.hour-cell,.metricrow,.strategyrow,#winChart,#tradeRows tr:not(.more),#recentJournal tr');if(!el)return'';
 const a=filtered(),id=el.id==='winChart'?'winChart':el.closest('[id]:not(tr)')?.id;
 if(id==='winChart'){const q=stats(a);return q.n?wl(q.w,q.l,q.b):''}
 if(el.matches('.day')){const n=el.querySelector('b')?.textContent,cal=el.closest('#journalCalendar,#propCalendar');if(!n||!cal)return'';const k=months[cal.id]+'-'+n.padStart(2,'0');
@@ -461,5 +477,54 @@ if(!GOOGLE_CLIENT_ID)fallback('Google login is not set up yet: add your Google C
 else if(!location.protocol.startsWith('http'))fallback('Open this page from a website or localhost to use Google login.');
 else{fallback('Google is still loading. Check your connection and try again.');const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=()=>{gbox.innerHTML='';google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:done});google.accounts.id.renderButton(gbox,{theme:'outline',size:'large',width:300,text:'continue_with'})};document.head.append(sc)}
 renderAuth()})();
+</script>
+<style>
+#propChart{display:block}
+body[data-theme="light"] .chart{background:#f4f6fa}
+body[data-theme="light"] .brandmark>span:not(.brand-symbol){color:#536fe0}
+.tfrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin-bottom:10px}
+#tfMore:disabled{opacity:.45;cursor:not-allowed;transform:none}
+@media(max-width:600px){.tfrow{grid-template-columns:1fr}}
+body[data-theme] .day.w{background:#10563f;color:#c9ffe9;box-shadow:inset 0 0 0 1px #2fd394}
+body[data-theme] .day.l{background:#6b1f2e;color:#ffdbe1;box-shadow:inset 0 0 0 1px #ff5c74}
+body[data-theme] .day.be{background:#5a4715;color:#ffe7a6}
+body[data-theme] .day.w b,body[data-theme] .day.l b,body[data-theme] .day.be b{color:#fff}
+body[data-theme="light"] .day.w{background:#bdeed6;color:#07573a;box-shadow:inset 0 0 0 1px #159a65}
+body[data-theme="light"] .day.l{background:#ffccd4;color:#8d1328;box-shadow:inset 0 0 0 1px #d9304b}
+body[data-theme="light"] .day.be{background:#ffe9ad;color:#6b4e00}
+body[data-theme="light"] .day.w b{color:#07573a}body[data-theme="light"] .day.l b{color:#8d1328}body[data-theme="light"] .day.be b{color:#6b4e00}
+.roll{display:inline-block;height:1.2em;line-height:1.2em;overflow:hidden;vertical-align:top}
+.roll>span{display:block;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.roll i{display:block;height:1.2em;font-style:normal}
+.stat>span[aria-hidden]{display:block;white-space:nowrap;line-height:1.2em}
+#congrats{z-index:40}#congrats .modal{max-width:420px;text-align:center}#congrats .big{font-size:48px}
+</style>
+<div class="modalback" id="congrats" role="dialog" aria-modal="true" aria-labelledby="cgTitle"><div class="modal"><div class="big">🏆</div><h2 id="cgTitle">Congratulations!</h2><p id="cgText"></p><p>You are one step closer to the life you want. Your discipline is paying off. Protect it, and keep following your rules.</p><button type="button" onclick="document.getElementById('congrats').classList.remove('show')">Keep going</button></div></div>
+<script>
+// Celebrate once when a challenge reaches its profit target (never for one that broke a loss limit)
+(()=>{const failed=c=>{let total=0;const day={};return data.activities.filter(a=>a.challengeId===c.id&&!['Withdrawal','Deposit'].includes(a.type)).sort((x,y)=>x.date.localeCompare(y.date)).some(a=>{const v=Number(a.amount);total+=v;day[a.date]=(day[a.date]||0)+v;return(c.overall&&total<=-c.overall)||(c.daily&&day[a.date]<=-c.daily)})};
+const store=save,check=()=>{const won=[];let changed=false;
+data.challenges.forEach(c=>{const acts=data.activities.filter(a=>a.challengeId===c.id&&!['Withdrawal','Deposit'].includes(a.type)),profit=acts.reduce((n,a)=>n+Number(a.amount),0),done=c.target>0&&profit>=c.target&&!failed(c);
+if(done&&!c.celebrated){c.celebrated=true;changed=true;const days=new Set(acts.filter(a=>a.type==='Trade result').map(a=>a.date)).size,need=(Number(c.minDays)||0)-days;won.push(c.name+(need>0?' (still '+need+' minimum trading day(s) to go)':''))}
+else if(!done&&c.celebrated){delete c.celebrated;changed=true}});
+if(changed)store();
+if(won.length){$('cgText').textContent='Profit target complete: '+won.join(', ');$('congrats').classList.add('show')}};
+save=()=>{store();check()};check()})();
+// Rolling digits on the big stat numbers
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+document.querySelectorAll('.stat').forEach(el=>{let last='';const opt={childList:true};
+const paint=()=>{const next=el.textContent;if(!el.offsetParent)return;
+ob.disconnect();const old=last.replace(/\D/g,''),total=next.replace(/\D/g,'').length;let k=0;
+const wrap=document.createElement('span');wrap.setAttribute('aria-hidden','true');const moves=[];
+for(const ch of next){if(!/\d/.test(ch)){wrap.append(ch);continue}
+const j=old.length-(total-k),from=j>=0?+old[j]:0,to=+ch,col=document.createElement('span'),strip=document.createElement('span');col.className='roll';
+strip.innerHTML=Array.from({length:20},(_,n)=>'<i>'+n%10+'</i>').join('');col.append(strip);wrap.append(col);
+if(next===last)strip.style.transform=`translateY(${-to*1.2}em)`;else{strip.style.transform=`translateY(${-from*1.2}em)`;strip.style.transitionDelay=k*70+'ms';moves.push([strip,to+10])}k++}
+const sr=document.createElement('span');sr.textContent=next;sr.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';
+el.replaceChildren(wrap,sr);void el.offsetHeight;moves.forEach(([st,n])=>st.style.transform=`translateY(${-n*1.2}em)`);last=next;
+ob.observe(el,opt)};
+// the app writes a single text node; ignore anything we built ourselves
+const ob=new MutationObserver(paint);ob.observe(el,opt);
+el.dataset.roll='1';paint()})})();
 </script>
 </body></html>
