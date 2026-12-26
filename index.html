@@ -177,7 +177,7 @@ tr.more td{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(
 <div class="modalback" id="activityModal"><div class="modal"><div class="modalhead"><h3>Record prop P&amp;L activity</h3><button class="close" onclick="closeActivity()">✕</button></div><form id="activityForm"><div class="formgrid two"><div class="field"><label>Challenge *</label><select id="activityChallenge" required></select></div><div class="field"><label>Date *</label><input id="activityDate" type="date" required></div><div class="field"><label>Result</label><select id="activityResult"><option value="">Auto (from amount)</option><option>Win</option><option>Loss</option><option value="BE">BE (break even)</option></select></div><div class="field"><label>Activity type</label><select id="activityType"><option>Trade result</option><option>Adjustment / fee</option><option>Withdrawal</option><option>Deposit</option></select></div><div class="field"><label>Realized P&amp;L amount ($) *</label><input id="activityAmount" type="number" step=".01" required placeholder="450, -250, or 0 for BE"></div></div><div class="field" style="margin-top:12px"><label>Note</label><input type="file" id="activityPhoto" accept="image/*" aria-label="Screenshot"><textarea id="activityNote" placeholder="Optional note, instrument, trade reference…"></textarea></div><div class="formactions"><button>Save activity</button><button type="button" class="secondary" onclick="closeActivity()">Cancel</button></div></form></div></div>
 
 <div class="modalback" id="authModal" onclick="if(event.target===this)closeAuth()"><div class="modal" style="max-width:380px"><div class="modalhead"><h3 id="authTitle">Log in</h3><button class="close" onclick="closeAuth()">✕</button></div>
-<form id="authForm" onsubmit="submitAuth(event)"><div class="field" id="authNameWrap"><label>Name</label><input id="authName"></div><div class="field"><label>Email</label><input id="authEmail" type="email" required></div><div class="field"><label>Password (6+ characters)</label><input id="authPassword" type="password" minlength="6" required></div><p class="red" id="authMsg" role="alert"></p><button id="authSubmit" style="width:100%">Log in</button><p class="small">This account is saved only in this browser.</p></form></div></div>
+<form id="authForm" onsubmit="submitAuth(event)"><div class="field" id="authNameWrap"><label>Name</label><input id="authName"></div><div class="field"><label>Email</label><input id="authEmail" type="email" required></div><div class="field"><label>Password (6+ characters)</label><input id="authPassword" type="password" minlength="6" required></div><p class="red" id="authMsg" role="alert"></p><button id="authSubmit" style="width:100%">Log in</button><p class="small">Secure sign-in powered by NEXO0r Cloud.</p></form></div></div>
 <script>
 const $=id=>document.getElementById(id),KEY='nexoor_journal_v1';
 let data=load(),photoData='';
@@ -467,17 +467,7 @@ tip.style.left=Math.max(4,Math.min(e.clientX+12,innerWidth-tip.offsetWidth-4))+'
 document.addEventListener('pointermove',move);document.addEventListener('pointerdown',move);addEventListener('scroll',()=>tip.style.display='none',true);
 // non-stop motivation line
 const q=$('quote');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let x=0,prev=0;const run=now=>{x+=Math.min(now-(prev||now),50)*.04;prev=now;const f=q.firstElementChild;if(f&&f.offsetWidth&&x>=f.offsetWidth){x-=f.offsetWidth;q.append(f)}q.style.transform=`translateX(${-x}px)`;requestAnimationFrame(run)};requestAnimationFrame(run)}
-// Google login: paste your OAuth Client ID between the quotes
-const GOOGLE_CLIENT_ID='';
-const gbox=document.createElement('div');gbox.id='gbox';$('authForm').after(gbox);
-const user=()=>{try{return JSON.parse(localStorage.getItem('nexoor_google'))}catch{return null}};
-const base=renderAuth;renderAuth=()=>{base();const u=user();if(u&&localStorage.getItem(SKEY)===u.email){$('userName').textContent=u.name;$('loginBtn').classList.add('hidden');$('signupBtn').classList.add('hidden');$('logoutBtn').classList.remove('hidden')}};
-const done=r=>{const b=r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'),u=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));
-localStorage.setItem('nexoor_google',JSON.stringify({name:u.name,email:u.email}));localStorage.setItem(SKEY,u.email);closeAuth();renderAuth()};
-const fallback=msg=>{gbox.innerHTML='<button type="button" class="secondary" style="width:100%">Continue with Google</button><p class="small" role="alert"></p>';gbox.firstChild.onclick=()=>gbox.lastChild.textContent=msg};
-if(!GOOGLE_CLIENT_ID)fallback('Google login is not set up yet: add your Google Client ID in the file.');
-else if(!location.protocol.startsWith('http'))fallback('Open this page from a website or localhost to use Google login.');
-else{fallback('Google is still loading. Check your connection and try again.');const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=()=>{gbox.innerHTML='';google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:done});google.accounts.id.renderButton(gbox,{theme:'outline',size:'large',width:300,text:'continue_with'})};document.head.append(sc)}
+// Google sign-in intentionally disabled: NEXO0r uses email/password only.
 renderAuth()})();
 </script>
 <style>
@@ -609,4 +599,133 @@ document.querySelector('.nav button[data-page="certificates"]').onclick=()=>go('
 document.fonts.load('108px NexoSign').then(()=>{if($('certificates').classList.contains('active'))page()});
 issue()})();
 </script>
+
+<!-- NEXO0r Supabase Cloud Auth + Sync (Email / Password only) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{
+  const NEXO_SUPABASE_URL='https://yjbivomjekhlgypwlkuf.supabase.co';
+  const NEXO_SUPABASE_KEY='sb_publishable_8ghnuJINRy64GGHYDr3Gvw_dQTxvwtI';
+  const cloud=window.supabase.createClient(NEXO_SUPABASE_URL,NEXO_SUPABASE_KEY);
+  const TABLE='nexoor_user_data';
+  const MIGRATION_KEY='nexoor_cloud_migrated_v1';
+  let cloudUser=null, cloudReady=false, cloudTimer=null, loadingCloud=false;
+  const localSnapshot=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};
+  const mergePayload=p=>({...fresh(),...(p&&typeof p==='object'?p:{})});
+  const setMessage=t=>{$('authMsg').textContent=t||''};
+  const setBusy=b=>{$('authSubmit').disabled=!!b;$('authSubmit').textContent=b?'Please wait…':(authMode==='signup'?'Create account':'Log in')};
+
+  // Replace the browser-only account UI with the Supabase session state.
+  a2=m=>m==='signup'?'signup':'login';
+  renderAuth=()=>{
+    const on=!!cloudUser;
+    $('userName').textContent=on?(cloudUser.user_metadata?.full_name||cloudUser.email||'') : '';
+    $('loginBtn').classList.toggle('hidden',on);
+    $('signupBtn').classList.toggle('hidden',on);
+    $('logoutBtn').classList.toggle('hidden',!on);
+  };
+  openAuth=m=>{
+    authMode=m==='signup'?'signup':'login';
+    $('authForm').reset();setMessage('');
+    const up=authMode==='signup';
+    $('authTitle').textContent=up?'Create account':'Log in';
+    $('authSubmit').textContent=up?'Create account':'Log in';
+    $('authNameWrap').classList.toggle('hidden',!up);
+    $('authName').required=up;
+    $('authPassword').autocomplete=up?'new-password':'current-password';
+    $('authModal').classList.add('show');
+  };
+  closeAuth=()=>{$('authModal').classList.remove('show');setBusy(false)};
+
+  async function pushCloud(){
+    if(!cloudUser||!cloudReady||loadingCloud)return;
+    const payload=JSON.parse(JSON.stringify(data));
+    const {error}=await cloud.from(TABLE).upsert({user_id:cloudUser.id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+    if(error){console.error('NEXO0r cloud save:',error);}
+  }
+  function queueCloudSave(){
+    if(!cloudUser||!cloudReady||loadingCloud)return;
+    clearTimeout(cloudTimer);cloudTimer=setTimeout(pushCloud,700);
+  }
+  const previousSave=save;
+  save=function(){previousSave();queueCloudSave()};
+
+  async function activateSession(user){
+    if(!user)return;
+    if(cloudUser?.id===user.id&&cloudReady){renderAuth();return;}
+    cloudUser=user;cloudReady=false;loadingCloud=true;renderAuth();
+    try{
+      const {data:row,error}=await cloud.from(TABLE).select('payload').eq('user_id',user.id).maybeSingle();
+      if(error)throw error;
+      if(row?.payload){
+        data=mergePayload(row.payload);
+        localStorage.setItem(KEY,JSON.stringify(data));
+      }else{
+        const old=localSnapshot();
+        const hasOld=old&&(Array.isArray(old.trades)||Array.isArray(old.strategies)||Array.isArray(old.challenges)||Array.isArray(old.activities));
+        if(!localStorage.getItem(MIGRATION_KEY)&&hasOld){
+          data=mergePayload(old);
+          localStorage.setItem(MIGRATION_KEY,'1');
+        }else{
+          data=fresh();
+        }
+        const {error:insertError}=await cloud.from(TABLE).upsert({user_id:user.id,payload:data,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+        if(insertError)throw insertError;
+      }
+      cloudReady=true;
+      // Refresh all data-driven screens after the cloud payload is loaded.
+      renderAuth();journalDash();
+      if($('settings'))renderSettings();
+      if($('certificates')?.classList.contains('active'))go('certificates');
+    }catch(err){
+      console.error('NEXO0r cloud load:',err);
+      setMessage('Cloud connection failed: '+(err.message||'Please try again.'));
+      cloudUser=null;cloudReady=false;renderAuth();
+      alert('NEXO0r cloud sync failed. Check your Supabase table, RLS policies and internet connection, then log in again.');
+    }finally{loadingCloud=false;}
+  }
+
+  submitAuth=async function(e){
+    e.preventDefault();setMessage('');setBusy(true);
+    const email=$('authEmail').value.trim().toLowerCase();
+    const password=$('authPassword').value;
+    try{
+      if(authMode==='signup'){
+        const name=$('authName').value.trim();
+        if(!name){setMessage('Please enter your name.');return;}
+        const {data:result,error}=await cloud.auth.signUp({email,password,options:{data:{full_name:name}}});
+        if(error)throw error;
+        if(result.session){await activateSession(result.user);closeAuth();}
+        else{setMessage('Account created. Check your email to confirm, then log in.');}
+      }else{
+        const {data:result,error}=await cloud.auth.signInWithPassword({email,password});
+        if(error)throw error;
+        await activateSession(result.user);closeAuth();
+      }
+    }catch(err){setMessage(err.message||'Unable to sign in. Please try again.');}
+    finally{setBusy(false);}
+  };
+  logout=async function(){
+    clearTimeout(cloudTimer);await pushCloud();
+    const {error}=await cloud.auth.signOut();
+    if(error){alert(error.message);return;}
+    cloudUser=null;cloudReady=false;loadingCloud=true;
+    data=fresh();previousSave();
+    loadingCloud=false;renderAuth();journalDash();
+  };
+
+  cloud.auth.onAuthStateChange((event,session)=>{
+    if(session?.user){setTimeout(()=>activateSession(session.user),0);}
+    else if(event==='SIGNED_OUT'){
+      cloudUser=null;cloudReady=false;renderAuth();
+    }
+  });
+  cloud.auth.getSession().then(({data:sessionData,error})=>{
+    if(error){console.error(error);return;}
+    if(sessionData.session?.user)activateSession(sessionData.session.user);
+    else renderAuth();
+  });
+})();
+</script>
+
 </body></html>
