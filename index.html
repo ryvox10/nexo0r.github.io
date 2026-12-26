@@ -177,7 +177,10 @@ tr.more td{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(
 <div class="modalback" id="activityModal"><div class="modal"><div class="modalhead"><h3>Record prop P&amp;L activity</h3><button class="close" onclick="closeActivity()">✕</button></div><form id="activityForm"><div class="formgrid two"><div class="field"><label>Challenge *</label><select id="activityChallenge" required></select></div><div class="field"><label>Date *</label><input id="activityDate" type="date" required></div><div class="field"><label>Result</label><select id="activityResult"><option value="">Auto (from amount)</option><option>Win</option><option>Loss</option><option value="BE">BE (break even)</option></select></div><div class="field"><label>Activity type</label><select id="activityType"><option>Trade result</option><option>Adjustment / fee</option><option>Withdrawal</option><option>Deposit</option></select></div><div class="field"><label>Realized P&amp;L amount ($) *</label><input id="activityAmount" type="number" step=".01" required placeholder="450, -250, or 0 for BE"></div></div><div class="field" style="margin-top:12px"><label>Note</label><input type="file" id="activityPhoto" accept="image/*" aria-label="Screenshot"><textarea id="activityNote" placeholder="Optional note, instrument, trade reference…"></textarea></div><div class="formactions"><button>Save activity</button><button type="button" class="secondary" onclick="closeActivity()">Cancel</button></div></form></div></div>
 
 <div class="modalback" id="authModal" onclick="if(event.target===this)closeAuth()"><div class="modal" style="max-width:380px"><div class="modalhead"><h3 id="authTitle">Log in</h3><button class="close" onclick="closeAuth()">✕</button></div>
-<form id="authForm" onsubmit="submitAuth(event)"><div class="field" id="authNameWrap"><label>Name</label><input id="authName"></div><div class="field"><label>Email</label><input id="authEmail" type="email" required></div><div class="field"><label>Password (6+ characters)</label><input id="authPassword" type="password" minlength="6" required></div><p class="red" id="authMsg" role="alert"></p><button id="authSubmit" style="width:100%">Log in</button><p class="small">Secure sign-in powered by NEXO0r Cloud.</p></form></div></div>
+<form id="authForm" onsubmit="submitAuth(event)"><div class="field" id="authNameWrap"><label>Name</label><input id="authName"></div><div class="field"><label>Email</label><input id="authEmail" type="email" required></div><div class="field"><label>Password (6+ characters)</label><input id="authPassword" type="password" minlength="6" required></div><p class="red" id="authMsg" role="alert" aria-live="polite"></p>
+<button id="authSubmit" style="width:100%">Log in</button>
+<button type="button" class="secondary" id="resendConfirmBtn" style="width:100%;margin-top:8px" onclick="resendConfirmationEmail()">Resend confirmation email</button>
+<p class="small">Enter your email above, then use Resend confirmation email if you have not received the verification message. Secure sign-in powered by NEXO0r Cloud.</p></form></div></div>
 <script>
 const $=id=>document.getElementById(id),KEY='nexoor_journal_v1';
 let data=load(),photoData='';
@@ -636,6 +639,33 @@ issue()})();
     $('authModal').classList.add('show');
   };
   closeAuth=()=>{$('authModal').classList.remove('show');setBusy(false)};
+
+  // Re-send Supabase's signup confirmation email to the address in the form.
+  resendConfirmationEmail=async function(){
+    setMessage('');
+    const email=$('authEmail').value.trim().toLowerCase();
+    if(!email || !$('authEmail').checkValidity()){
+      setMessage('Please enter a valid email address first.');
+      $('authEmail').focus();
+      return;
+    }
+    const btn=$('resendConfirmBtn');
+    btn.disabled=true;
+    const oldText=btn.textContent;
+    btn.textContent='Sending…';
+    try{
+      const {error}=await cloud.auth.resend({type:'signup',email});
+      if(error)throw error;
+      $('authMsg').className='positive';
+      setMessage('Confirmation email requested. Check your inbox and spam folder.');
+    }catch(err){
+      $('authMsg').className='red';
+      setMessage(err.message||'Could not resend the confirmation email. Please try again.');
+    }finally{
+      btn.disabled=false;
+      btn.textContent=oldText;
+    }
+  };
 
   async function pushCloud(){
     if(!cloudUser||!cloudReady||loadingCloud)return;
