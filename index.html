@@ -783,4 +783,15 @@ const show=go;go=p=>{show(p);if(isPage(p)&&location.hash!=='#'+p)location.hash=p
 const route=()=>{const id=location.hash.slice(1)||'dashboard';if(isPage(id)&&id!==active())go(id)};
 addEventListener('hashchange',route);route()})();
 </script>
+<script>
+// Screenshot inputs also accept a copied image (Ctrl+V or the Paste button)
+(()=>{const put=(input,blob)=>{const dt=new DataTransfer();dt.items.add(new File([blob],'pasted.png',{type:blob.type}));input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}))};
+const target=()=>$('activityModal').classList.contains('show')?$('activityPhoto'):$('addtrade').classList.contains('active')?$('tradePhoto'):null;
+document.addEventListener('paste',e=>{const input=target(),item=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(!input||!item)return;e.preventDefault();put(input,item.getAsFile())});
+['tradePhoto','activityPhoto'].forEach(id=>{const input=$(id);if(!input)return;
+const b=document.createElement('button'),note=document.createElement('div');b.type='button';b.className='secondary';b.textContent='Paste image';b.style.marginTop='8px';note.className='small';note.textContent='Copy gareko image yaha Ctrl+V garna milcha.';note.style.marginTop='6px';
+input.after(b,note);
+b.onclick=async()=>{try{for(const it of await navigator.clipboard.read()){const t=it.types.find(x=>x.startsWith('image/'));if(t){put(input,await it.getType(t));note.textContent='Image paste bhayo.';return}}note.textContent='Clipboard ma image chaina. Pahila image copy garnus.'}catch{note.textContent='Button le paste garna payena. Ctrl+V thichnus.'}};
+input.form.addEventListener('reset',()=>note.textContent='Copy gareko image yaha Ctrl+V garna milcha.')})})();
+</script>
 </body></html>
