@@ -776,4 +776,11 @@ setInterval(()=>{const n=$('estNow');if(n)n.textContent=nowText();if(live&&modal
 const scan=()=>document.querySelectorAll('input[type=date],input[type=datetime-local]').forEach(enhance);
 scan();new MutationObserver(scan).observe(document.querySelector('main'),{childList:true,subtree:true})})();
 </script>
+<script>
+// Each section has its own link (#trades, #propdash ...); Back/Forward and refresh work
+(()=>{const isPage=id=>!!id&&!!document.getElementById(id)?.classList.contains('page'),active=()=>document.querySelector('.page.active')?.id;
+const show=go;go=p=>{show(p);if(isPage(p)&&location.hash!=='#'+p)location.hash=p};
+const route=()=>{const id=location.hash.slice(1)||'dashboard';if(isPage(id)&&id!==active())go(id)};
+addEventListener('hashchange',route);route()})();
+</script>
 </body></html>
